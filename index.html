@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buzz - Mysuru's Hyper-Local Network</title>
+    <meta name="description" content="Discover Mysuru's top-rated local businesses, restaurants, and upcoming events in one sleek, hyper-local platform.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            black: '#09090b',
+                            dark: '#121214',
+                            gray: '#1e1e24',
+                            yellow: '#f59e0b', // Amber 500
+                            brightYellow: '#fbbf24', // Amber 400
+                            gold: '#d97706' // Amber 600
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f46;
+        }
+        /* Custom subtle animations */
+        @keyframes glow {
+            0%, 100% { opacity: 0.15; }
+            50% { opacity: 0.3; }
+        }
+        .glow-bg {
+            animation: glow 8s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-brand-black text-zinc-100 min-h-screen font-sans relative overflow-x-hidden selection:bg-brand-brightYellow selection:text-black">
+
+    <!-- Glowing Background blobs for high-end aesthetic -->
+    <div class="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-brand-yellow/15 blur-[120px] pointer-events-none glow-bg"></div>
+    <div class="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] rounded-full bg-brand-yellow/10 blur-[150px] pointer-events-none glow-bg" style="animation-delay: 4s;"></div>
+
+    <!-- Header Section -->
+    <header class="relative border-b border-zinc-800/80 bg-brand-black/60 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <!-- Logo and Subtitle -->
+            <div class="flex items-center space-x-3 text-center sm:text-left">
+                <div class="bg-gradient-to-br from-brand-brightYellow to-brand-gold p-2.5 rounded-xl shadow-lg shadow-brand-yellow/20">
+                    <!-- Buzz Icon -->
+                    <svg class="w-6 h-6 text-zinc-950" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-extrabold tracking-tight text-white flex items-center justify-center sm:justify-start gap-1.5">
+                        BUZZ <span class="text-brand-brightYellow text-xs font-semibold px-2 py-0.5 rounded-md bg-brand-yellow/10 border border-brand-yellow/20">MYSURU</span>
+                    </h1>
+                    <p class="text-xs text-zinc-400 font-medium">Mysuru's Local Network</p>
+                </div>
+            </div>
+
+            <!-- API Status Badge / Config Info -->
+            <div id="connectionStatus" class="text-xs flex items-center gap-2 bg-zinc-900 border border-zinc-800 px-3.5 py-1.5 rounded-full transition-all duration-300">
+                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse" id="statusIndicator"></span>
+                <span id="statusText" class="text-zinc-300 font-medium">Demo Mode</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8 relative z-10">
+        
+        <!-- Setup Guide Info box (Collapsible) -->
+        <div id="setupGuide" class="mb-8 bg-zinc-900/60 border border-zinc-800 p-5 rounded-2xl relative overflow-hidden backdrop-blur-sm">
+            <div class="absolute top-0 right-0 p-2">
+                <button onclick="dismissSetupGuide()" class="text-zinc-500 hover:text-zinc-300 p-1 rounded-lg hover:bg-zinc-800 transition-colors" id="btn-close-guide" aria-label="Close guide">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="flex items-start gap-4">
+                <div class="bg-amber-500/10 border border-amber-500/20 text-brand-brightYellow p-2.5 rounded-xl hidden sm:block">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                </div>
+                <div class="space-y-2 pr-6">
+                    <h3 class="font-bold text-white text-base">Setup Alert: API & Leads Configured</h3>
+                    <p class="text-xs text-zinc-400 leading-relaxed font-normal">
+                        Your backend has been upgraded! Leads (Call clicks, Directions clicks, or Inquiries) will automatically log to a new <code class="text-zinc-200 bg-zinc-800 px-1 py-0.5 rounded">Leads</code> sheet tab. 
+                        We also added <strong>Google Maps Link</strong> support (Col G) in the database.
+                    </p>
+                    <ol class="list-decimal list-inside text-xs text-zinc-400 space-y-1 pl-1">
+                        <li>In your Google Sheet, add a 7th column (Col G) to Listings & Events titled <code class="text-brand-brightYellow">Maps Link</code> containing Google Maps URLs.</li>
+                        <li>Update the <code class="text-brand-brightYellow">API_URL</code> variable on line 186 to synchronize live data.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sticky Toggle Navigation Tabs -->
+        <div class="flex p-1.5 bg-zinc-900/90 border border-zinc-800/80 rounded-2xl max-w-md mx-auto mb-10 shadow-xl relative backdrop-blur-md">
+            <button id="tabSearch" onclick="switchView('search')" class="flex-1 py-3 px-4 rounded-xl text-sm font-semibold tracking-wide flex items-center justify-center gap-2 transition-all duration-300 text-zinc-950 bg-gradient-to-r from-brand-brightYellow to-brand-gold shadow-md">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                Search Local
+            </button>
+            <button id="tabEvents" onclick="switchView('events')" class="flex-1 py-3 px-4 rounded-xl text-sm font-semibold tracking-wide flex items-center justify-center gap-2 transition-all duration-300 text-zinc-400 hover:text-white bg-transparent">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                Happening Now
+            </button>
+        </div>
+
+        <!-- SEARCH VIEW SECTION -->
+        <div id="searchView" class="space-y-8 block">
+            <!-- Search bar & Quick Filters -->
+            <div class="max-w-2xl mx-auto space-y-4">
+                <div class="flex gap-2 p-1.5 bg-zinc-900 border border-zinc-800 rounded-2xl focus-within:border-brand-brightYellow/60 shadow-lg transition-all duration-300">
+                    <input type="text" id="searchInput" placeholder="Search businesses, category (e.g. food), or area (e.g. Gokulam)..." 
+                           class="flex-1 bg-transparent border-0 text-white placeholder-zinc-500 focus:outline-none focus:ring-0 text-sm px-4 py-3"
+                           onkeyup="handleSearchKeyUp(event)">
+                    <button id="btnSearch" onclick="triggerSearch()" class="px-6 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-brand-brightYellow font-semibold text-sm transition-all duration-200 flex items-center gap-1.5">
+                        Search
+                    </button>
+                </div>
+                
+                <!-- Quick Tags -->
+                <div class="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs">
+                    <span class="text-zinc-500 font-medium">Quick Search:</span>
+                    <button onclick="setSearchQuery('Food')" class="px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-800/80 hover:border-brand-yellow/30 text-zinc-300 transition-all">🍕 Food</button>
+                    <button onclick="setSearchQuery('Gokulam')" class="px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-800/80 hover:border-brand-yellow/30 text-zinc-300 transition-all">📍 Gokulam</button>
+                    <button onclick="setSearchQuery('Shopping')" class="px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-800/80 hover:border-brand-yellow/30 text-zinc-300 transition-all">👜 Shopping</button>
+                    <button onclick="setSearchQuery('Wellness')" class="px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-800/80 hover:border-brand-yellow/30 text-zinc-300 transition-all">🧘 Wellness</button>
+                </div>
+            </div>
+
+            <!-- Content Area for Search Listings -->
+            <div>
+                <div class="flex items-center justify-between mb-6 border-b border-zinc-800/60 pb-4">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <span>Directory Listings</span>
+                            <span id="listingsCount" class="text-xs px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 font-normal">Loading...</span>
+                        </h2>
+                        <!-- Force Refresh / Sync Button -->
+                        <button onclick="forceRefresh()" class="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-brand-yellow/40 text-zinc-400 hover:text-white transition-all" title="Sync database updates instantly" id="btnRefreshListings">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" id="syncIcon"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H17"></path></svg>
+                        </button>
+                    </div>
+                    <span id="listingsCacheBadge" class="text-[10px] uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 rounded-full hidden">Cached</span>
+                </div>
+
+                <!-- Skeleton Loader for Listings -->
+                <div id="listingsSkeleton" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 hidden">
+                    <!-- Skel Card 1 -->
+                    <div class="bg-zinc-900/40 border border-zinc-800/60 rounded-2xl p-6 space-y-4 animate-pulse">
+                        <div class="h-6 bg-zinc-800 rounded-md w-3/4"></div>
+                        <div class="flex gap-2">
+                            <div class="h-4 bg-zinc-800 rounded-md w-1/4"></div>
+                            <div class="h-4 bg-zinc-800 rounded-md w-1/4"></div>
+                        </div>
+                        <div class="h-5 bg-zinc-800 rounded-md w-1/3"></div>
+                        <div class="pt-4 border-t border-zinc-800/50 flex justify-between items-center">
+                            <div class="h-4 bg-zinc-800 rounded-md w-1/2"></div>
+                            <div class="h-8 bg-zinc-800 rounded-lg w-1/4"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Listings Grid -->
+                <div id="listingsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Populated dynamically via JS -->
+                </div>
+
+                <!-- Empty State Listings -->
+                <div id="listingsEmpty" class="text-center py-16 px-4 bg-zinc-900/25 border border-dashed border-zinc-800 rounded-3xl hidden">
+                    <div class="w-12 h-12 rounded-full bg-zinc-900 flex items-center justify-center mx-auto mb-4 border border-zinc-800">
+                        <svg class="w-6 h-6 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-white mb-1">No Listings Found</h3>
+                    <p class="text-sm text-zinc-500 max-w-sm mx-auto">We couldn't find anything matching your search query. Try searching for a different keyword or location.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- EVENTS VIEW SECTION -->
+        <div id="eventsView" class="space-y-8 hidden">
+            <!-- Events Section Header -->
+            <div>
+                <div class="flex items-center justify-between mb-6 border-b border-zinc-800/60 pb-4">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <span>Happening in Mysuru</span>
+                            <span id="eventsCount" class="text-xs px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 font-normal">Loading...</span>
+                        </h2>
+                        <!-- Force Refresh / Sync Button -->
+                        <button onclick="forceRefresh()" class="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-brand-yellow/40 text-zinc-400 hover:text-white transition-all" title="Sync database updates instantly" id="btnRefreshEvents">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" id="syncIconEvents"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H17"></path></svg>
+                        </button>
+                    </div>
+                    <span id="eventsCacheBadge" class="text-[10px] uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 rounded-full hidden">Cached</span>
+                </div>
+
+                <!-- Skeleton Loader for Events -->
+                <div id="eventsSkeleton" class="grid grid-cols-1 md:grid-cols-2 gap-6 hidden">
+                    <div class="bg-zinc-900/40 border border-zinc-800/60 rounded-2xl p-6 space-y-4 animate-pulse">
+                        <div class="h-6 bg-zinc-800 rounded-md w-2/3"></div>
+                        <div class="h-4 bg-zinc-800 rounded-md w-1/3"></div>
+                        <div class="space-y-2">
+                            <div class="h-3 bg-zinc-800 rounded w-full"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Events Grid -->
+                <div id="eventsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Populated dynamically via JS -->
+                </div>
+
+                <!-- Empty State Events -->
+                <div id="eventsEmpty" class="text-center py-16 px-4 bg-zinc-900/25 border border-dashed border-zinc-800 rounded-3xl hidden">
+                    <div class="w-12 h-12 rounded-full bg-zinc-900 flex items-center justify-center mx-auto mb-4 border border-zinc-800">
+                        <svg class="w-6 h-6 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-white mb-1">No Upcoming Events</h3>
+                    <p class="text-sm text-zinc-500 max-w-sm mx-auto">There are currently no events registered for Mysuru. Check back again later!</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- INQUIRY FORM MODAL -->
+    <div id="inquiryModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden transition-all duration-300">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl relative">
+            <div class="p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+                    <h3 class="font-extrabold text-lg text-white">Send Direct Inquiry</h3>
+                    <button onclick="closeInquiryModal()" class="text-zinc-500 hover:text-white p-1 rounded-lg hover:bg-zinc-800 transition-colors" id="btn-close-inquiry" aria-label="Close inquiry">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+                
+                <form id="inquiryForm" onsubmit="submitInquiryForm(event)" class="space-y-4">
+                    <input type="hidden" id="inquiryBusinessName">
+                    
+                    <div>
+                        <label class="block text-[10px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">Business Selected</label>
+                        <input type="text" id="inquiryDisplayBusiness" class="w-full bg-zinc-950 border border-zinc-800 text-zinc-400 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-amber-500 font-medium" readonly>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-[10px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">Your Name <span class="text-brand-brightYellow">*</span></label>
+                        <input type="text" id="inquiryName" placeholder="Enter your full name" class="w-full bg-zinc-950 border border-zinc-800 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-brand-brightYellow" required>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-[10px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">Contact Phone <span class="text-brand-brightYellow">*</span></label>
+                        <input type="tel" id="inquiryPhone" placeholder="Enter your phone number" class="w-full bg-zinc-950 border border-zinc-800 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-brand-brightYellow" required>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-[10px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">Inquiry Message</label>
+                        <textarea id="inquiryMessage" rows="3" class="w-full bg-zinc-950 border border-zinc-800 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-brand-brightYellow">Hi, I found you on Buzz Mysuru. I am interested in your services, please contact me.</textarea>
+                    </div>
+                    
+                    <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-brand-brightYellow to-brand-gold text-zinc-950 font-extrabold text-sm hover:from-brand-yellow hover:to-brand-gold transition-all duration-300 shadow-lg shadow-brand-yellow/15 flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                        Submit Lead details
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-20 border-t border-zinc-900/80 bg-zinc-950 py-10 text-center text-xs text-zinc-500 relative z-10">
+        <p class="mb-2">Buzz Mysuru © 2026 - The Hyper-Local Discovery Network</p>
+        <p></p>
+    </footer>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 bg-zinc-900 border border-zinc-800 text-white px-5 py-3.5 rounded-xl shadow-2xl translate-y-24 opacity-0 transition-all duration-300 flex items-center gap-3 max-w-md pointer-events-none">
+        <div id="toastIcon" class="text-amber-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        </div>
+        <div id="toastMessage" class="text-xs font-medium">Hello there!</div>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // -------------------------------------------------------------
+        // CONFIGURATION: Set your deployed Google Apps Script URL here!
+        // -------------------------------------------------------------
+        const API_URL = 'https://script.google.com/macros/s/AKfycbyICmpv1EZMTWdf4P9zaSufTJVEnXNwUSIHK7OVI-9jrmRSrfxjn9PusWKXHJGOOF9_3A/exec'; 
+
+        // -------------------------------------------------------------
+        // HYPER-LOCAL MOCK DATA (Includes Maps Link updates for demo mode)
+        // -------------------------------------------------------------
+        const MOCK_LISTINGS = [
+            {
+                businessName: "Mylari Hotel (Original)",
+                category: "Food & Restaurants",
+                area: "Nazarbad",
+                phoneNumber: "+91 821 244 5656",
+                rating: "4.8",
+                reviewCount: "1,450",
+                mapsLink: "https://maps.app.goo.gl/t6q9Vf6tCj621"
+            },
+            {
+                businessName: "Hotel RRR (Biryani)",
+                category: "Food & Restaurants",
+                area: "Gandhi Square",
+                phoneNumber: "+91 821 244 4434",
+                rating: "4.5",
+                reviewCount: "980",
+                mapsLink: "https://maps.app.goo.gl/t6q9Vf6tCj622"
+            },
+            {
+                businessName: "Gokulam Yoga Shala",
+                category: "Wellness & Fitness",
+                area: "Gokulam",
+                phoneNumber: "+91 99001 12233",
+                rating: "4.9",
+                reviewCount: "320",
+                mapsLink: "https://maps.app.goo.gl/t6q9Vf6tCj623"
+            },
+            {
+                businessName: "GRS Fantasy Park",
+                category: "Entertainment",
+                area: "Metagalli",
+                phoneNumber: "+91 821 258 2855",
+                rating: "4.4",
+                reviewCount: "1,200",
+                mapsLink: ""
+            },
+            {
+                businessName: "Devaraja Market Spice Stalls",
+                category: "Shopping & Markets",
+                area: "Shivarampet",
+                phoneNumber: "+91 98450 98450",
+                rating: "4.6",
+                reviewCount: "550",
+                mapsLink: ""
+            }
+        ];
+
+        const MOCK_EVENTS = [
+            {
+                eventName: "Gokulam Yoga Weekend Retreat",
+                date: "15 July 2026",
+                time: "06:30 AM - 08:30 AM",
+                location: "Gokulam Wellness Center",
+                description: "Rejuvenate yourself with our specialty Vinyasa Flow classes, breathwork (Pranayama) and meditation sessions guided by Mysuru's top yoga masters.",
+                actionLink: "https://example.com/register-yoga",
+                mapsLink: ""
+            },
+            {
+                eventName: "Heritage Mysuru Palace Walk",
+                date: "25 July 2026",
+                time: "08:30 AM - 11:30 AM",
+                location: "Mysore Palace South Gate",
+                description: "A professional historic walk mapping the stunning Indo-Saracenic architectural legacy, royal anecdotes, and history of the Wodeyar Dynasty.",
+                actionLink: "https://example.com/heritage-tour",
+                mapsLink: "https://maps.app.goo.gl/t6q9Vf6tCj624"
+            }
+        ];
+
+        // -------------------------------------------------------------
+        // APPLICATION STATE
+        // -------------------------------------------------------------
+        let currentView = 'search'; 
+        let forceSync = false;
+
+        // Initialize App on Page Load
+        window.addEventListener('DOMContentLoaded', () => {
+            initConnectionBadge();
+            triggerSearch();
+        });
+
+        function dismissSetupGuide() {
+            const guide = document.getElementById('setupGuide');
+            guide.style.opacity = '0';
+            setTimeout(() => guide.style.display = 'none', 300);
+        }
+
+        function initConnectionBadge() {
+            const statusIndicator = document.getElementById('statusIndicator');
+            const statusText = document.getElementById('statusText');
+            const statusBox = document.getElementById('connectionStatus');
+            
+            const isMock = API_URL === 'YOUR_APPS_SCRIPT_URL_HERE' || API_URL.trim() === '';
+            
+            if (isMock) {
+                statusIndicator.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse";
+                statusText.innerText = "Demo Mode (Mock)";
+                statusBox.className = "text-xs flex items-center gap-2 bg-amber-500/10 border border-amber-500/20 px-3.5 py-1.5 rounded-full";
+            } else {
+                statusIndicator.className = "w-2 h-2 rounded-full bg-emerald-500";
+                statusText.innerText = "Live";
+                statusBox.className = "text-xs flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 px-3.5 py-1.5 rounded-full";
+                document.getElementById('setupGuide').style.display = 'none';
+            }
+        }
+
+        function switchView(view) {
+            if (view === currentView) return;
+            currentView = view;
+
+            const tabSearch = document.getElementById('tabSearch');
+            const tabEvents = document.getElementById('tabEvents');
+            const searchView = document.getElementById('searchView');
+            const eventsView = document.getElementById('eventsView');
+
+            if (view === 'search') {
+                tabSearch.className = "flex-1 py-3 px-4 rounded-xl text-sm font-semibold tracking-wide flex items-center justify-center gap-2 transition-all duration-300 text-zinc-950 bg-gradient-to-r from-brand-brightYellow to-brand-gold shadow-md";
+                tabEvents.className = "flex-1 py-3 px-4 rounded-xl text-sm font-semibold tracking-wide flex items-center justify-center gap-2 transition-all duration-300 text-zinc-400 hover:text-white bg-transparent";
+                
+                searchView.classList.replace('hidden', 'block');
+                eventsView.classList.replace('block', 'hidden');
+            } else {
+                tabEvents.className = "flex-1 py-3 px-4 rounded-xl text-sm font-semibold tracking-wide flex items-center justify-center gap-2 transition-all duration-300 text-zinc-950 bg-gradient-to-r from-brand-brightYellow to-brand-gold shadow-md";
+                tabSearch.className = "flex-1 py-3 px-4 rounded-xl text-sm font-semibold tracking-wide flex items-center justify-center gap-2 transition-all duration-300 text-zinc-400 hover:text-white bg-transparent";
+                
+                eventsView.classList.replace('hidden', 'block');
+                searchView.classList.replace('block', 'hidden');
+
+                fetchEvents();
+            }
+        }
+
+        function setSearchQuery(val) {
+            document.getElementById('searchInput').value = val;
+            triggerSearch();
+        }
+
+        function handleSearchKeyUp(e) {
+            if (e.key === 'Enter') {
+                triggerSearch();
+            }
+        }
+
+        // -------------------------------------------------------------
+        // INSTANT REFRESH/SYNC ACTION
+        // -------------------------------------------------------------
+        async function forceRefresh() {
+            const syncIcon = document.getElementById('syncIcon');
+            const syncIconEvents = document.getElementById('syncIconEvents');
+            
+            // Add animation spins
+            syncIcon.classList.add('animate-spin');
+            syncIconEvents.classList.add('animate-spin');
+            
+            forceSync = true;
+            showToast("Syncing fresh data directly ", "info");
+            
+            if (currentView === 'search') {
+                await triggerSearch();
+            } else {
+                await fetchEvents();
+            }
+            
+            forceSync = false;
+            
+            syncIcon.classList.remove('animate-spin');
+            syncIconEvents.classList.remove('animate-spin');
+            
+            showToast("Synced successfully!", "success");
+        }
+
+        // -------------------------------------------------------------
+        // LEAD LOGGING SYSTEM
+        // -------------------------------------------------------------
+        async function recordLead(businessName, leadType, leadName = 'Anonymous', leadPhone = 'N/A', message = '') {
+            const isMock = API_URL === 'YOUR_APPS_SCRIPT_URL_HERE' || API_URL.trim() === '';
+            
+            if (isMock) {
+                console.log(`[Mock Lead Recorded] Business: "${businessName}", Action: "${leadType}", Name: "${leadName}", Phone: "${leadPhone}", Notes: "${message}"`);
+                return;
+            }
+
+            try {
+                const leadUrl = `${API_URL}?type=lead&businessName=${encodeURIComponent(businessName)}&leadType=${encodeURIComponent(leadType)}&leadName=${encodeURIComponent(leadName)}&leadPhone=${encodeURIComponent(leadPhone)}&message=${encodeURIComponent(message)}`;
+                // Call Google Apps script asynchronously in the background
+                fetch(leadUrl).catch(e => console.error("Lead background fetch failed:", e));
+            } catch (err) {
+                console.error("Failed to post lead action:", err);
+            }
+        }
+
+        // -------------------------------------------------------------
+        // API FETCH & UTILITY WRAPPERS
+        // -------------------------------------------------------------
+        async function apiRequest(type, query = '') {
+            const isMock = API_URL === 'YOUR_APPS_SCRIPT_URL_HERE' || API_URL.trim() === '';
+            
+            if (isMock) {
+                await new Promise(r => setTimeout(r, 600));
+                
+                if (type === 'events') {
+                    return { status: "success", cached: true, data: MOCK_EVENTS };
+                } else {
+                    const q = query.toLowerCase().trim();
+                    const filtered = q 
+                        ? MOCK_LISTINGS.filter(l => 
+                            l.businessName.toLowerCase().includes(q) || 
+                            l.category.toLowerCase().includes(q) || 
+                            l.area.toLowerCase().includes(q)
+                          )
+                        : MOCK_LISTINGS;
+                    return { status: "success", cached: true, data: filtered };
+                }
+            }
+
+            try {
+                let fetchUrl = `${API_URL}?type=${type}`;
+                if (type === 'listings' && query) {
+                    fetchUrl += `&query=${encodeURIComponent(query)}`;
+                }
+                if (forceSync) {
+                    fetchUrl += `&nocache=true`; // Overwrite serverside script Cache
+                }
+
+                const response = await fetch(fetchUrl);
+                if (!response.ok) {
+                    throw new Error(`Server returned HTTP status ${response.status}`);
+                }
+                return await response.json();
+            } catch (err) {
+                console.error("Live fetch error, serving local fallback:", err);
+                showToast("Connection error. Showing cached local database.", "warning");
+                
+                await new Promise(r => setTimeout(r, 400));
+                if (type === 'events') {
+                    return { status: "success", cached: false, data: MOCK_EVENTS, fallback: true };
+                } else {
+                    const q = query.toLowerCase().trim();
+                    const filtered = q 
+                        ? MOCK_LISTINGS.filter(l => 
+                            l.businessName.toLowerCase().includes(q) || 
+                            l.category.toLowerCase().includes(q) || 
+                            l.area.toLowerCase().includes(q)
+                          )
+                        : MOCK_LISTINGS;
+                    return { status: "success", cached: false, data: filtered, fallback: true };
+                }
+            }
+        }
+
+        // -------------------------------------------------------------
+        // DIRECTORY/LISTINGS RENDER LOGIC
+        // -------------------------------------------------------------
+        async function triggerSearch() {
+            const query = document.getElementById('searchInput').value;
+            const grid = document.getElementById('listingsGrid');
+            const skel = document.getElementById('listingsSkeleton');
+            const empty = document.getElementById('listingsEmpty');
+            const countBadge = document.getElementById('listingsCount');
+            const cacheBadge = document.getElementById('listingsCacheBadge');
+
+            grid.innerHTML = "";
+            grid.classList.add('hidden');
+            empty.classList.add('hidden');
+            skel.classList.remove('hidden');
+            countBadge.innerText = "Searching...";
+            cacheBadge.classList.add('hidden');
+
+            const result = await apiRequest('listings', query);
+            
+            skel.classList.add('hidden');
+
+            if (result.status === 'success' && result.data && result.data.length > 0) {
+                countBadge.innerText = `${result.data.length} listing${result.data.length > 1 ? 's' : ''}`;
+                
+                if (result.cached && !forceSync) {
+                    cacheBadge.classList.remove('hidden');
+                }
+
+                result.data.forEach(item => {
+                    grid.appendChild(createListingCard(item));
+                });
+                grid.classList.remove('hidden');
+            } else {
+                countBadge.innerText = "0 listings";
+                empty.classList.remove('hidden');
+            }
+        }
+
+        function createListingCard(listing) {
+            const card = document.createElement('div');
+            card.className = "bg-zinc-900/60 border border-zinc-800/80 hover:border-brand-yellow/40 rounded-2xl p-6 transition-all duration-300 hover:bg-zinc-900/90 shadow-lg hover:shadow-brand-yellow/5 hover:-translate-y-1 group flex flex-col justify-between";
+            
+            const cleanPhone = listing.phoneNumber ? listing.phoneNumber.replace(/[^0-9+]/g, '') : '';
+            const numRating = parseFloat(listing.rating) || 0;
+            const starsHTML = renderRatingStars(numRating);
+
+            // Google Maps URL search query fallback if Col G is empty
+            const directionsUrl = listing.mapsLink && listing.mapsLink.trim() !== ""
+                ? listing.mapsLink
+                : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(listing.businessName + ', ' + listing.area + ', Mysuru')}`;
+
+            card.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-start justify-between gap-2">
+                        <h3 class="font-bold text-lg text-white group-hover:text-brand-brightYellow transition-colors line-clamp-1">${escapeHTML(listing.businessName)}</h3>
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-brand-brightYellow bg-brand-yellow/10 border border-brand-yellow/20 px-2 py-0.5 rounded-md flex-shrink-0">
+                            ${escapeHTML(listing.category)}
+                        </span>
+                    </div>
+                    
+                    <div class="flex items-center gap-1">
+                        <div class="flex text-amber-400 gap-0.5">${starsHTML}</div>
+                        <span class="text-xs font-semibold text-zinc-300 ml-1.5">${numRating.toFixed(1)}</span>
+                        <span class="text-xs text-zinc-500">(${escapeHTML(listing.reviewCount)} reviews)</span>
+                    </div>
+
+                    <div class="flex items-center gap-2 text-xs text-zinc-400">
+                        <svg class="w-4 h-4 text-zinc-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        <span>${escapeHTML(listing.area)}, Mysuru</span>
+                    </div>
+                </div>
+
+                <div class="pt-5 mt-5 border-t border-zinc-800/80 flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-medium text-zinc-400 font-mono">${escapeHTML(listing.phoneNumber || 'No phone')}</span>
+                        <div class="flex items-center gap-2">
+                            <!-- Direct Call Button -->
+                            ${listing.phoneNumber ? `
+                                <a href="tel:${cleanPhone}" onclick="recordLead('${escapeHTML(listing.businessName)}', 'Call Click')" class="p-2 rounded-xl bg-zinc-800 hover:bg-brand-yellow text-zinc-300 hover:text-zinc-950 transition-all duration-300" title="Call Business" id="call-${escapeHTML(listing.businessName).replace(/\s+/g, '-').toLowerCase()}">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                                </a>
+                            ` : ''}
+                            
+                            <!-- Directions Link -->
+                            <a href="${escapeHTML(directionsUrl)}" target="_blank" rel="noopener noreferrer" onclick="recordLead('${escapeHTML(listing.businessName)}', 'Directions Click')" class="p-2 rounded-xl bg-zinc-800 hover:bg-brand-yellow text-zinc-300 hover:text-zinc-950 transition-all duration-300" title="Get Directions">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Direct Lead Inquiry Button -->
+                    <button onclick="openInquiryModal('${escapeHTML(listing.businessName)}')" class="w-full py-2 px-3 rounded-xl bg-zinc-800/80 hover:bg-gradient-to-r hover:from-brand-brightYellow hover:to-brand-gold text-zinc-300 hover:text-zinc-950 text-xs font-extrabold transition-all duration-300 text-center flex items-center justify-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                        Send Inquiry (Record Lead)
+                    </button>
+                </div>
+            `;
+            return card;
+        }
+
+        // -------------------------------------------------------------
+        // EVENTS RENDER LOGIC
+        // -------------------------------------------------------------
+        async function fetchEvents() {
+            const grid = document.getElementById('eventsGrid');
+            const skel = document.getElementById('eventsSkeleton');
+            const empty = document.getElementById('eventsEmpty');
+            const countBadge = document.getElementById('eventsCount');
+            const cacheBadge = document.getElementById('eventsCacheBadge');
+
+            grid.innerHTML = "";
+            grid.classList.add('hidden');
+            empty.classList.add('hidden');
+            skel.classList.remove('hidden');
+            countBadge.innerText = "Loading...";
+            cacheBadge.classList.add('hidden');
+
+            const result = await apiRequest('events');
+            
+            skel.classList.add('hidden');
+
+            if (result.status === 'success' && result.data && result.data.length > 0) {
+                countBadge.innerText = `${result.data.length} event${result.data.length > 1 ? 's' : ''}`;
+                
+                if (result.cached && !forceSync) {
+                    cacheBadge.classList.remove('hidden');
+                }
+
+                result.data.forEach(item => {
+                    grid.appendChild(createEventCard(item));
+                });
+                grid.classList.remove('hidden');
+            } else {
+                countBadge.innerText = "0 events";
+                empty.classList.remove('hidden');
+            }
+        }
+
+        function createEventCard(event) {
+            const card = document.createElement('div');
+            card.className = "bg-zinc-900/60 border border-zinc-800/80 rounded-2xl overflow-hidden hover:border-brand-yellow/30 transition-all duration-300 hover:bg-zinc-900/80 shadow-lg relative group flex flex-col justify-between";
+            
+            const eventDirectionsUrl = event.mapsLink && event.mapsLink.trim() !== ""
+                ? event.mapsLink
+                : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.eventName + ', ' + event.location + ', Mysuru')}`;
+
+            card.innerHTML = `
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between gap-4">
+                        <span class="text-xs font-bold text-zinc-950 bg-brand-brightYellow px-2.5 py-1 rounded-md">
+                            ${escapeHTML(event.date)}
+                        </span>
+                        <div class="flex items-center gap-1.5 text-zinc-400 text-xs font-medium">
+                            <svg class="w-3.5 h-3.5 text-brand-yellow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span>${escapeHTML(event.time)}</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <h3 class="font-extrabold text-xl text-white group-hover:text-brand-brightYellow transition-colors line-clamp-2">${escapeHTML(event.eventName)}</h3>
+                        <p class="text-xs text-zinc-400 leading-relaxed font-light">${escapeHTML(event.description)}</p>
+                    </div>
+                </div>
+
+                <div class="px-6 pb-6 pt-4 border-t border-zinc-800/40 bg-zinc-900/30 flex items-center justify-between gap-4">
+                    <a href="${escapeHTML(eventDirectionsUrl)}" target="_blank" rel="noopener noreferrer" onclick="recordLead('${escapeHTML(event.eventName)}', 'Event Directions Click')" class="flex items-center gap-1.5 text-zinc-400 hover:text-brand-brightYellow text-xs transition-colors truncate">
+                        <svg class="w-4 h-4 text-zinc-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        <span class="truncate underline decoration-zinc-700 decoration-dashed">${escapeHTML(event.location)}</span>
+                    </a>
+                    
+                    ${event.actionLink ? `
+                        <a href="${escapeHTML(event.actionLink)}" target="_blank" rel="noopener noreferrer" 
+                           onclick="recordLead('${escapeHTML(event.eventName)}', 'Event Registration Click')"
+                           class="py-2.5 px-4 rounded-xl text-xs font-bold text-zinc-950 bg-gradient-to-r from-brand-brightYellow to-brand-gold hover:from-brand-yellow hover:to-brand-gold transition-all duration-300 flex items-center gap-1 shadow-md shadow-brand-yellow/10" id="evt-link-${escapeHTML(event.eventName).replace(/\s+/g, '-').toLowerCase()}">
+                            <span>Register</span>
+                            <svg class="w-3.5 h-3.5 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </a>
+                    ` : ''}
+                </div>
+            `;
+            return card;
+        }
+
+        // -------------------------------------------------------------
+        // INQUIRY MODAL HANDLERS
+        // -------------------------------------------------------------
+        function openInquiryModal(businessName) {
+            document.getElementById('inquiryBusinessName').value = businessName;
+            document.getElementById('inquiryDisplayBusiness').value = businessName;
+            
+            // Clear inputs except message default
+            document.getElementById('inquiryName').value = "";
+            document.getElementById('inquiryPhone').value = "";
+            document.getElementById('inquiryMessage').value = `Hi, I found you on Buzz Mysuru. I am interested in your services, please contact me.`;
+
+            const modal = document.getElementById('inquiryModal');
+            modal.classList.remove('hidden');
+        }
+
+        function closeInquiryModal() {
+            const modal = document.getElementById('inquiryModal');
+            modal.classList.add('hidden');
+        }
+
+        async function submitInquiryForm(e) {
+            e.preventDefault();
+            
+            const bName = document.getElementById('inquiryBusinessName').value;
+            const lName = document.getElementById('inquiryName').value;
+            const lPhone = document.getElementById('inquiryPhone').value;
+            const lMsg = document.getElementById('inquiryMessage').value;
+
+            showToast("Submitting inquiry...", "info");
+            
+            await recordLead(bName, "Direct Inquiry", lName, lPhone, lMsg);
+            
+            closeInquiryModal();
+            showToast(`Inquiry sent successfully to ${bName}!`, "success");
+        }
+
+        // -------------------------------------------------------------
+        // UTILITIES
+        // -------------------------------------------------------------
+        function renderRatingStars(rating) {
+            let html = '';
+            const fullStars = Math.floor(rating);
+            const hasHalf = rating % 1 >= 0.3 && rating % 1 <= 0.8;
+            const extraStar = rating % 1 > 0.8 ? 1 : 0;
+            const finalFull = fullStars + extraStar;
+
+            for (let i = 1; i <= 5; i++) {
+                if (i <= finalFull) {
+                    html += `<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>`;
+                } else if (i === finalFull + 1 && hasHalf) {
+                    html += `<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                        <defs>
+                            <linearGradient id="halfGrad">
+                                <stop offset="50%" stop-color="#f59e0b"/>
+                                <stop offset="50%" stop-color="#4b5563"/>
+                            </linearGradient>
+                        </defs>
+                        <path fill="url(#halfGrad)" d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                    </svg>`;
+                } else {
+                    html += `<svg class="w-3.5 h-3.5 text-zinc-600" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>`;
+                }
+            }
+            return html;
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.toString()
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        let toastTimeout;
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastMessage.innerText = message;
+            
+            if (type === 'warning') {
+                toastIcon.className = "text-amber-400";
+                toastIcon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>`;
+            } else if (type === 'success') {
+                toastIcon.className = "text-emerald-400";
+                toastIcon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            } else {
+                toastIcon.className = "text-amber-400";
+                toastIcon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            }
+
+            clearTimeout(toastTimeout);
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
